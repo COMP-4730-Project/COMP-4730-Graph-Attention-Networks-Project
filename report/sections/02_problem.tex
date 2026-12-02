@@ -1,0 +1,7 @@
+\section{Problem Description}
+We study semi-supervised node classification. Given a graph $G=(V,E)$ with node features $\mathbf{x}_i\in\mathbb{R}^F$ and labels for a small set of training nodes, the goal is to predict the labels of the remaining nodes. On the three citation graphs (Cora, Citeseer, Pubmed) the task is transductive: the whole graph is seen during training, but only a few labels (20 per class) are used. We report test accuracy. On PPI the task is inductive: training, validation and test graphs are disjoint, each node has 121 binary labels, and we report micro-averaged F1.
+
+The research questions are:
+\textbf{RQ1} Can the published GAT and GCN numbers be reproduced with an independent implementation?
+\textbf{RQ2} How much does careful, validation-only hyper-parameter tuning change the results, and does it change the ranking of the models?
+\textbf{RQ3} (Section~\ref{sec:analysis}) How informative are the learned attention weights, and do GAT variants differ in this respect?
