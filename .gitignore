@@ -12,3 +12,5 @@ configs_quick/
 *.synctex.gz
 .DS_Store
 .venv/
+logs/
+code.zip
