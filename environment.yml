@@ -1,0 +1,12 @@
+name: gat-project
+channels: [conda-forge]
+dependencies:
+  - python=3.11
+  - pytorch=*=cpu*      # delete this line's "=cpu*" part if you have an NVIDIA GPU
+  - pytorch_geometric
+  - scikit-learn
+  - pandas
+  - scipy
+  - numpy
+  - matplotlib
+  - pytest
