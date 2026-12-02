@@ -1,0 +1,9 @@
+dataset,model,paper,ours,n_seeds,diff
+cora,gcn,81.5,82.3 ± 0.8,10,0.84
+cora,gat,83.0,83.0 ± 0.9,10,-0.02
+citeseer,gcn,70.3,71.9 ± 0.5,10,1.65
+citeseer,gat,72.5,72.0 ± 0.8,10,-0.52
+pubmed,gcn,79.0,79.6 ± 0.2,10,0.61
+pubmed,gat,79.0,78.1 ± 0.7,10,-0.88
+ppi,gcn,-,n/a,0,-
+ppi,gat,0.973,n/a,0,-
