@@ -1,0 +1,11 @@
+{
+  "hidden": 16,
+  "heads": 8,
+  "out_heads": 1,
+  "dropout": 0.6,
+  "lr": 0.005,
+  "weight_decay": 0.001,
+  "max_epochs": 1000,
+  "patience": 100,
+  "config_id": "32169c58a7"
+}
