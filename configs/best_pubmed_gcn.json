@@ -1,0 +1,10 @@
+{
+  "hidden": 64,
+  "dropout": 0.6,
+  "lr": 0.01,
+  "weight_decay": 0.001,
+  "num_layers": 2,
+  "max_epochs": 1000,
+  "patience": 100,
+  "config_id": "a8d1f266fa"
+}

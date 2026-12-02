@@ -1,0 +1,9 @@
+dataset,model,default,tuned,gain
+cora,gcn,82.3 ± 0.8,82.7 ± 0.4,0.32
+cora,gat,83.0 ± 0.9,82.7 ± 0.6,-0.33
+citeseer,gcn,71.9 ± 0.5,72.0 ± 0.4,0.04
+citeseer,gat,72.0 ± 0.8,71.7 ± 0.6,-0.25
+pubmed,gcn,79.6 ± 0.2,79.3 ± 0.7,-0.3
+pubmed,gat,78.1 ± 0.7,78.1 ± 0.4,-0.02
+ppi,gcn,n/a,n/a,-
+ppi,gat,n/a,n/a,-
