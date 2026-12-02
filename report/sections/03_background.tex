@@ -1,0 +1,12 @@
+\section{Background}
+\subsection{Graph Convolutional Network}
+A GCN layer computes $H^{(l+1)}=\sigma(\tilde D^{-1/2}\tilde A\tilde D^{-1/2}H^{(l)}W^{(l)})$ where $\tilde A=A+I$ adds self-loops and $\tilde D$ is its degree matrix \cite{kipf2017gcn}. Every neighbour is weighted by a fixed number that depends only on the degrees.
+
+\subsection{Graph Attention Network}
+A GAT layer \cite{velickovic2018gat} replaces the fixed weights by learned attention coefficients. For node $i$ with neighbourhood $\mathcal{N}_i$ (including $i$):
+\begin{align}
+e_{ij} &= \mathrm{LeakyReLU}\big(\mathbf{a}^{\top}[W\mathbf{h}_i\,\Vert\,W\mathbf{h}_j]\big),\\
+\alpha_{ij} &= \frac{\exp(e_{ij})}{\sum_{k\in\mathcal{N}_i}\exp(e_{ik})},\\
+\mathbf{h}'_i &= \sigma\Big(\sum_{j\in\mathcal{N}_i}\alpha_{ij}W\mathbf{h}_j\Big).
+\end{align}
+The softmax makes the weights of each node sum to one. With $K$ heads, the outputs are concatenated in hidden layers and averaged in the output layer. Dropout is also applied to the attention coefficients, so a node sees a random subset of its neighbours in every step. Unlike the Transformer, which attends over all tokens, GAT restricts attention to graph neighbours.

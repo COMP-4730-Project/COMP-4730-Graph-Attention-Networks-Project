@@ -1,0 +1,10 @@
+\section{Introduction}
+Graph-structured data, such as citation networks and protein interaction networks, call for models that use both node features and links. Graph Convolutional Networks (GCN) \cite{kipf2017gcn} average the features of neighbours with fixed weights that depend only on node degrees. Graph Attention Networks (GAT) \cite{velickovic2018gat} instead learn how much each neighbour should contribute, by adapting the attention mechanism of the Transformer \cite{vaswani2017attention} to graphs.
+
+In this project we (i) re-implement GAT and GCN and test whether we can reproduce the published node-classification results on Cora, Citeseer, Pubmed and PPI, (ii) tune both models with the same budget and a validation-only protocol, and (iii) study what the learned attention looks like and whether newer variants such as GATv2 \cite{brody2022gatv2} change the conclusions. This paper section describes the setting and the reproduction and tuning results; the attention analysis follows in Section~\ref{sec:analysis}.
+
+\textbf{Contributions.}
+(1) A reproducible code base with one training loop, a shared results format and tests. 
+(2) A reproduction study with ten seeds per setting (three to five for PPI).
+(3) A fair tuning protocol applied identically to every model.
+(4) An attention-entropy analysis and comparison with GATv2 and a constant-attention model (Section~\ref{sec:analysis}).

@@ -1,0 +1,40 @@
+\section{Results on the Original Datasets}
+\subsection{Reproduction}
+Table~\ref{tab:repro} compares our default-configuration results with the numbers published in the GAT paper.
+\begin{table}[t]\centering\small
+\caption{Reproduction. Accuracy (\%) on citation graphs, micro-F1 on PPI; mean $\pm$ std over seeds.}\label{tab:repro}
+\begin{tabular}{llccc}\toprule
+Data & Model & Paper & Ours & $\Delta$\\\midrule
+Cora & GCN & 81.5 & \GcnCoraRepro\,$\pm$\,\GcnCoraReproStd & \GcnCoraDiff\\
+Cora & GAT & 83.0 & \GatCoraRepro\,$\pm$\,\GatCoraReproStd & \GatCoraDiff\\
+Citeseer & GCN & 70.3 & \GcnCiteseerRepro\,$\pm$\,\GcnCiteseerReproStd & \GcnCiteseerDiff\\
+Citeseer & GAT & 72.5 & \GatCiteseerRepro\,$\pm$\,\GatCiteseerReproStd & \GatCiteseerDiff\\
+Pubmed & GCN & 79.0 & \GcnPubmedRepro\,$\pm$\,\GcnPubmedReproStd & \GcnPubmedDiff\\
+Pubmed & GAT & 79.0 & \GatPubmedRepro\,$\pm$\,\GatPubmedReproStd & \GatPubmedDiff\\
+PPI & GAT & 0.973 & \GatPpiRepro\,$\pm$\,\GatPpiReproStd & \GatPpiDiff\\\bottomrule
+\end{tabular}\end{table}
+% TODO(Aakanksha): after the final run, write 3-5 sentences here: which numbers match the
+% paper within one standard deviation, where we are lower/higher, and likely reasons
+% (PyG vs. original TensorFlow code, edge counts, seeds, early-stopping details).
+\textbf{[DISCUSSION OF REPRODUCTION GOES HERE]}
+
+\subsection{Effect of Tuning}
+Table~\ref{tab:tuned} shows the results of the tuned models and Figure~\ref{fig:sens} how sensitive GAT is to the number of heads and the dropout rate.
+\begin{table}[t]\centering\small
+\caption{Default vs. tuned configuration (accuracy \%, mean $\pm$ std over ten seeds).}\label{tab:tuned}
+\begin{tabular}{llcc}\toprule
+Data & Model & Default & Tuned\\\midrule
+Cora & GCN & \GcnCoraRepro\,$\pm$\,\GcnCoraReproStd & \GcnCoraTuned\,$\pm$\,\GcnCoraTunedStd\\
+Cora & GAT & \GatCoraRepro\,$\pm$\,\GatCoraReproStd & \GatCoraTuned\,$\pm$\,\GatCoraTunedStd\\
+Citeseer & GCN & \GcnCiteseerRepro\,$\pm$\,\GcnCiteseerReproStd & \GcnCiteseerTuned\,$\pm$\,\GcnCiteseerTunedStd\\
+Citeseer & GAT & \GatCiteseerRepro\,$\pm$\,\GatCiteseerReproStd & \GatCiteseerTuned\,$\pm$\,\GatCiteseerTunedStd\\
+Pubmed & GCN & \GcnPubmedRepro\,$\pm$\,\GcnPubmedReproStd & \GcnPubmedTuned\,$\pm$\,\GcnPubmedTunedStd\\
+Pubmed & GAT & \GatPubmedRepro\,$\pm$\,\GatPubmedReproStd & \GatPubmedTuned\,$\pm$\,\GatPubmedTunedStd\\\bottomrule
+\end{tabular}\end{table}
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{figures/sensitivity.pdf}
+\caption{Validation accuracy of the 20 sampled GAT configurations grouped by number of heads and dropout.}\label{fig:sens}
+\end{figure}
+% TODO(Aakanksha): 3-5 sentences: does tuning help, by how much compared with the std,
+% does the GCN/GAT ranking change, which hyper-parameter matters most (see Figure).
+\textbf{[DISCUSSION OF TUNING GOES HERE]}

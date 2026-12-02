@@ -1,0 +1,18 @@
+\section{Experimental Setup}
+\subsection{Datasets}
+Table~\ref{tab:data} lists the datasets. We use the public Planetoid splits for Cora, Citeseer and Pubmed \cite{yang2016planetoid} and the standard 20/2/2 graph split of PPI \cite{zitnik2017ppi,hamilton2017graphsage}. Features of the citation graphs are row-normalised. Our edge counts are lower than in the original paper because PyTorch Geometric \cite{fey2019pyg} stores every undirected edge twice and we report undirected edges, after removal of duplicates.
+\begin{table}[t]\centering\small
+\caption{Dataset statistics (from \texttt{scripts/dataset\_stats.py}).}\label{tab:data}
+\input{dataset_stats_table}
+\end{table}
+
+\subsection{Models}
+\textbf{GCN}: two layers, 64 hidden units, ReLU, dropout 0.5, learning rate 0.01, weight decay $5\cdot10^{-4}$.
+\textbf{GAT} (citation graphs): two layers, 8 heads of 8 hidden units, ELU, one output head (Pubmed: 8 averaged output heads), dropout 0.6 on inputs and attention, learning rate 0.005 (Pubmed 0.01), weight decay $5\cdot10^{-4}$ (Pubmed $10^{-3}$).
+\textbf{GAT} (PPI): three layers, 4 heads of 256 units, six averaged output heads, no dropout or weight decay, learning rate 0.005, batch of two graphs, linear skip connections. Our implementation uses a skip connection in each of the three layers.
+All models are trained with Adam and early stopping with patience 100, following the rule of the original paper (the counter is reset if validation accuracy or loss improves, and the model is saved when both improve). PPI uses binary cross-entropy and at most 300 epochs.
+
+\subsection{Protocol}
+\textbf{Reproduction.} Each default configuration is run with ten seeds (0--9) on the citation graphs, and with five (GAT) or three (GCN) seeds on PPI. We report mean $\pm$ standard deviation.
+\textbf{Tuning.} For every model we draw 20 configurations from a grid (hidden size, heads, dropout, learning rate, weight decay) with a fixed sampling seed, train each with three seeds, and select the configuration with the highest mean \emph{validation} accuracy; test data is never used for selection \cite{bergstra2012random}. The selected configuration is then run with ten fresh seeds. All GAT variants of Section~\ref{sec:analysis} use the same search space and budget.
+\textbf{Software.} PyTorch and PyTorch Geometric; all code, tests and scripts are in the submitted package (\texttt{run\_all.sh} reproduces every number).
