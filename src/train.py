@@ -13,6 +13,8 @@ from src.models import build_model, count_params
 from src.utils import (append_result, config_id, get_default_config, get_device,
                        parse_seeds, set_seed, ROOT)
 
+from analysis.entropy import penalty
+
 _CACHE = {}
 
 
@@ -37,10 +39,19 @@ class EarlyStopper:
         return self.counter >= self.patience
 
 
-def _dataset(name, root):
+def _dataset(name, root, seed=0):
+    from src.data_extra import EXTRA
+
+    # Extra datasets have seed-dependent splits
+    if name in EXTRA:
+        return get_dataset(name, root, seed)
+
+    # Original datasets use the existing cache
     key = (name, str(root))
+
     if key not in _CACHE:
         _CACHE[key] = get_dataset(name, root)
+
     return _CACHE[key]
 
 
@@ -60,7 +71,36 @@ def train_transductive(model, data, cfg, device):
         model.train()
         opt.zero_grad()
         out, _ = model(data.x, data.edge_index)
-        F.cross_entropy(out[data.train_mask], data.y[data.train_mask]).backward()
+        
+        loss = F.cross_entropy(
+            out[data.train_mask],
+            data.y[data.train_mask]
+        )
+        # Apply entropy regularization only to Entropy-GAT
+        if (
+            cfg.get("model") == "gat_entropy"
+            and cfg.get("lam", 0) != 0
+        ):
+            # Disable dropout during attention extraction
+            model.eval()
+
+            _, attentions = model(
+                data.x,
+                data.edge_index,
+                return_attention=True
+            )
+
+            model.train()
+
+            # Calculate the entropy regularization term
+            entropy_loss = penalty(
+                attentions,
+                data.num_nodes
+            )
+
+            loss = loss + cfg["lam"] * entropy_loss
+
+        loss.backward()
         opt.step()
         va, vl = evaluate_transductive(model, data, data.val_mask)
         if stopper.step(epoch, va, vl, model):
@@ -126,7 +166,7 @@ def run(cfg):
     root = cfg.get("root", ROOT / "data")
     device = get_device(cfg.get("device", "auto"))
     set_seed(seed)
-    ds = _dataset(dataset, root)
+    ds = _dataset(dataset, root, seed)
     cfg["task"] = ds["kind"]
     model = build_model(model_name, ds["num_features"], ds["num_classes"], cfg).to(device)
     t0 = time.time()
