@@ -1,0 +1,7 @@
+dataset,model,layer,mean,std,count
+coauthor_physics,constgat,1,1.0,0.0,5
+coauthor_physics,constgat,2,1.0,0.0,5
+coauthor_physics,gat,1,0.9993094982296323,0.00016342652888812236,5
+coauthor_physics,gat,2,0.9986965371158647,0.001380758587515523,5
+coauthor_physics,gatv2,1,0.9992928606711409,0.0002668283889894033,5
+coauthor_physics,gatv2,2,0.9970784499505904,0.002206093464850314,5
