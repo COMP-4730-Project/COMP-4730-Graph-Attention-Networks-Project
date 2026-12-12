@@ -1,0 +1,7 @@
+dataset,model,layer,mean,std,count
+amazon_computers,constgat,1,1.0,0.0,5
+amazon_computers,constgat,2,1.0,0.0,5
+amazon_computers,gat,1,0.9893628380383379,0.00880307992583576,5
+amazon_computers,gat,2,0.9888169952881688,0.008154548515262254,5
+amazon_computers,gatv2,1,0.9986096675169168,0.0021250267405250297,5
+amazon_computers,gatv2,2,0.980950502590869,0.013636985247419924,5
