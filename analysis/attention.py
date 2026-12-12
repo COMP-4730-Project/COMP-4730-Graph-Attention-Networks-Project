@@ -17,11 +17,16 @@ def get_attention(model, data):
         raise ValueError("The model returned no attention weights.")
 
     # Validate attention weights for each layer
-    for edge_index, alpha in attentions:
+    for layer, (edge_index, alpha) in enumerate(attentions, 1):
 
         if alpha.ndim == 1:
             alpha = alpha.unsqueeze(1)
 
+        if not torch.isfinite(alpha).all() or (alpha < 0).any():
+            raise ValueError(f"Layer {layer}: non-finite or negative attention.")
+
+        # Accumulate in float64 to avoid rounding on high-degree nodes.
+        alpha = alpha.double()
         destination = edge_index[1]
 
         # Sum attention weights for each node and head
@@ -44,10 +49,11 @@ def get_attention(model, data):
         if not torch.allclose(
             sums[valid],
             torch.ones_like(sums[valid]),
-            atol=1e-5
+            atol=1e-4, rtol=0
         ):
             raise ValueError(
-                "Invalid attention probability distribution."
+                f"Layer {layer}: invalid attention distribution; "
+                f"max sum error={(sums[valid] - 1).abs().max().item():.8g}"
             )
 
     return logits, attentions

@@ -151,51 +151,40 @@ def summarize_entropy(df, output_dir):
 
 
 def safe_correlation(x, y):
-    """Calculate Spearman correlation when defined."""
-
-    if len(x) < 2:
+    """Calculate Spearman correlation for nonconstant variables."""
+    x = np.asarray(x, dtype=np.float64)
+    y = np.asarray(y, dtype=np.float64)
+    if len(x) < 2 or not (np.isfinite(x).all() and np.isfinite(y).all()):
         return np.nan
-
-    if x.nunique() < 2 or y.nunique() < 2:
+    if np.allclose(x, x[0], rtol=0, atol=1e-10):
         return np.nan
-
+    if np.allclose(y, y[0], rtol=0, atol=1e-10):
+        return np.nan
     return spearmanr(x, y).statistic
 
 
 def entropy_correlations(df, output_dir):
-    """Study the relationship between entropy,
-    node degree and prediction correctness."""
-
+    """Study entropy, degree and correctness on test nodes."""
     rows = []
-
-    keys = [
-        "dataset",
-        "model",
-        "layer",
-        "seed"
-    ]
-
-    # Only use test nodes for prediction analysis
+    keys = ["dataset", "model", "layer", "seed"]
     test_nodes = df[df["test"]]
 
     for key, group in test_nodes.groupby(keys):
-
-        # Average attention entropy across heads
         nodes = group.groupby("node").agg(
             entropy=("entropy", "mean"),
             degree=("degree", "first"),
             correct=("correct", "first")
         )
 
-        degree_rho = safe_correlation(
-            nodes["entropy"],
-            nodes["degree"]
-        )
-
-        correctness_rho = safe_correlation(
-            nodes["entropy"],
-            nodes["correct"]
-        )
+        if key[1] == "constgat":
+            if not np.allclose(nodes["entropy"], 1.0,
+                               rtol=0, atol=1e-5):
+                raise ValueError(f"Unexpected Const-GAT entropy: {key}")
+            degree_rho = np.nan
+            correctness_rho = np.nan
+        else:
+            degree_rho = safe_correlation(nodes["entropy"], nodes["degree"])
+            correctness_rho = safe_correlation(nodes["entropy"], nodes["correct"])
 
         rows.append({
             **dict(zip(keys, key)),
@@ -205,10 +194,5 @@ def entropy_correlations(df, output_dir):
         })
 
     results = pd.DataFrame(rows)
-
-    results.to_csv(
-        output_dir / "entropy_correlations.csv",
-        index=False
-    )
-
+    results.to_csv(output_dir / "entropy_correlations.csv", index=False)
     return results
