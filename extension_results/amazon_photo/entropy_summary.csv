@@ -1,0 +1,7 @@
+dataset,model,layer,mean,std,count
+amazon_photo,constgat,1,1.0000001192092896,0.0,5
+amazon_photo,constgat,2,1.0000001192092896,0.0,5
+amazon_photo,gat,1,0.9849658131599426,0.0058238218,5
+amazon_photo,gat,2,0.9982553958892822,0.001051291,5
+amazon_photo,gatv2,1,0.9933120727539062,0.0066795256,5
+amazon_photo,gatv2,2,0.9919884920120239,0.0014817856,5
