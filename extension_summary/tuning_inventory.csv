@@ -1,0 +1,33 @@
+﻿dataset,model,trials,status
+cora,gcn,0,reused configuration (no new tuning file)
+cora,gat,0,reused configuration (no new tuning file)
+cora,gatv2,60,new tuning
+cora,constgat,60,new tuning
+citeseer,gcn,0,reused configuration (no new tuning file)
+citeseer,gat,0,reused configuration (no new tuning file)
+citeseer,gatv2,60,new tuning
+citeseer,constgat,60,new tuning
+pubmed,gcn,0,reused configuration (no new tuning file)
+pubmed,gat,0,reused configuration (no new tuning file)
+pubmed,gatv2,60,new tuning
+pubmed,constgat,60,new tuning
+amazon_photo,gcn,60,new tuning
+amazon_photo,gat,60,new tuning
+amazon_photo,gatv2,60,new tuning
+amazon_photo,constgat,60,new tuning
+amazon_computers,gcn,60,new tuning
+amazon_computers,gat,60,new tuning
+amazon_computers,gatv2,60,new tuning
+amazon_computers,constgat,60,new tuning
+coauthor_cs,gcn,60,new tuning
+coauthor_cs,gat,60,new tuning
+coauthor_cs,gatv2,60,new tuning
+coauthor_cs,constgat,60,new tuning
+coauthor_physics,gcn,60,new tuning
+coauthor_physics,gat,60,new tuning
+coauthor_physics,gatv2,60,new tuning
+coauthor_physics,constgat,60,new tuning
+ppi,gcn,60,new tuning
+ppi,gat,60,new tuning
+ppi,gatv2,60,new tuning
+ppi,constgat,60,new tuning
