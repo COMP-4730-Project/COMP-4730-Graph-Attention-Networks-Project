@@ -69,7 +69,7 @@ def collect_entropy(model, data, dataset, name, seed):
         entropy, normalized, degree, valid = (
             node_entropy(
                 edge_index,
-                alpha,
+                alpha.double(),
                 data.num_nodes
             )
         )
