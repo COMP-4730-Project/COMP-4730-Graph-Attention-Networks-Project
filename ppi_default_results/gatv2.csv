@@ -1,0 +1,4 @@
+dataset,model,seed,config_id,val_metric,test_metric,best_epoch,train_time_s,params
+ppi,gatv2,0,909d5303fd,0.98073,0.98958,209,924.13,4922740
+ppi,gatv2,1,909d5303fd,0.97937,0.9877,114,848.33,4922740
+ppi,gatv2,2,909d5303fd,0.97806,0.98803,117,701.1,4922740
