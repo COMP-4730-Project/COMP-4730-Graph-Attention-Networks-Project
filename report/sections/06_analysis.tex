@@ -126,6 +126,8 @@ Table~\ref{tab:variants} compares the four models on seven transductive datasets
 
 The largest GAT improvements over GCN occur on Amazon Photo and Amazon Computers (5.12 and 4.67 percentage points, respectively). However, Const-GAT is only 0.44 points behind GAT on Photo and is 1.51 points ahead on Computers. On both Coauthor datasets, the difference between the highest and lowest model means is below 0.3 points. These comparisons suggest that the benefits of learned attention depend on the graph and experimental setting. Since each model is tuned separately, the differences cannot be attributed only to its attention mechanism.
 
+These runs used different hardware from those in Section~5, and the means for the same configuration differ by up to approximately 0.5 percentage points. These differences may reflect hardware-dependent numerical behaviour and training variability. The significant Cora GAT--GCN difference observed here should therefore be interpreted alongside the statistically indistinguishable results in Section~5, rather than as a contradiction.
+
 \subsection{Inductive Model Comparison on PPI}
 Table~\ref{tab:ppi_default} compares the original GCN and GAT benchmark in Section~5 with GATv2 and Const-GAT trained on the same PPI files using the default GAT architecture and seeds 0--2, without additional tuning. PPI uses micro-F1 for multi-label classification and is excluded from the transductive and node-level entropy analyses.
 
