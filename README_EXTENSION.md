@@ -17,7 +17,7 @@ python -m pytest -q
 
 The extension uses the existing project environment and training
 framework. See `README.md` for the original installation instructions.
-`requirements_extension.txt` is a historical local CPU package snapshot, not a portable CUDA installation specification. See `environment_extension.txt` for hardware and environment details.
+Install dependencies using `requirements.txt` and `networkx`. See `environment_extension.txt` for hardware and environment details.
 
 ## Additional datasets
 
