@@ -2,7 +2,7 @@
 \subsection{Reproduction}
 Table~\ref{tab:repro} compares our default-configuration results with the numbers published in the GAT paper.
 \begin{table}[t]\centering\small
-\caption{Reproduction. Accuracy (\%) on citation graphs, micro-F1 on PPI; mean $\pm$ std over seeds.}\label{tab:repro}
+\caption{Reproduction. Accuracy (\%) on citation graphs, micro-F1 on PPI; mean $\pm$ std over seeds (10 for citation graphs, 3 for PPI). The paper reports no GCN result on PPI.}\label{tab:repro}
 \begin{tabular}{llccc}\toprule
 Data & Model & Paper & Ours & $\Delta$\\\midrule
 Cora & GCN & 81.5 & \GcnCoraRepro\,$\pm$\,\GcnCoraReproStd & \GcnCoraDiff\\
@@ -11,15 +11,13 @@ Citeseer & GCN & 70.3 & \GcnCiteseerRepro\,$\pm$\,\GcnCiteseerReproStd & \GcnCit
 Citeseer & GAT & 72.5 & \GatCiteseerRepro\,$\pm$\,\GatCiteseerReproStd & \GatCiteseerDiff\\
 Pubmed & GCN & 79.0 & \GcnPubmedRepro\,$\pm$\,\GcnPubmedReproStd & \GcnPubmedDiff\\
 Pubmed & GAT & 79.0 & \GatPubmedRepro\,$\pm$\,\GatPubmedReproStd & \GatPubmedDiff\\
+PPI & GCN & --- & \GcnPpiRepro\,$\pm$\,\GcnPpiReproStd & ---\\
 PPI & GAT & 0.973 & \GatPpiRepro\,$\pm$\,\GatPpiReproStd & \GatPpiDiff\\\bottomrule
 \end{tabular}\end{table}
-% TODO(Aakanksha): after the final run, write 3-5 sentences here: which numbers match the
-% paper within one standard deviation, where we are lower/higher, and likely reasons
-% (PyG vs. original TensorFlow code, edge counts, seeds, early-stopping details).
-\textbf{[DISCUSSION OF REPRODUCTION GOES HERE]}
+Our GAT results are close to the published ones on the citation graphs: the differences are \GatCoraDiff{} (Cora), \GatCiteseerDiff{} (Citeseer) and \GatPubmedDiff{} (Pubmed) points, of roughly the same order as our seed-to-seed standard deviations. Our GCN is slightly above the published value on all three datasets (\GcnCoraDiff, \GcnCiteseerDiff and \GcnPubmedDiff{} points). On PPI, GAT reaches a micro-F1 of \GatPpiRepro{} against \GatPpiPaper{} in the paper (\GatPpiDiff). A plain GCN without skip connections reaches only \GcnPpiRepro, which shows a large difference under these configurations; the comparison cannot isolate attention from skip connections or other architectural differences. Possible reasons for the remaining differences are the framework (PyTorch Geometric instead of the authors' TensorFlow code), the PyTorch Geometric edge lists, the number of seeds, and, on PPI, our choice to add a skip connection in every layer.
 
 \subsection{Effect of Tuning}
-Table~\ref{tab:tuned} shows the results of the tuned models and Figure~\ref{fig:sens} how sensitive GAT is to the number of heads and the dropout rate.
+Table~\ref{tab:tuned} shows the tuned models and Figure~\ref{fig:sens} how sensitive GAT is to the number of heads and the dropout rate. PPI was not tuned in the original benchmark; the exploratory extension tuning is reported separately in Section~\ref{sec:analysis}.
 \begin{table}[t]\centering\small
 \caption{Default vs. tuned configuration (accuracy \%, mean $\pm$ std over ten seeds).}\label{tab:tuned}
 \begin{tabular}{llcc}\toprule
@@ -35,6 +33,4 @@ Pubmed & GAT & \GatPubmedRepro\,$\pm$\,\GatPubmedReproStd & \GatPubmedTuned\,$\p
 \includegraphics[width=\columnwidth]{figures/sensitivity.pdf}
 \caption{Validation accuracy of the 20 sampled GAT configurations grouped by number of heads and dropout.}\label{fig:sens}
 \end{figure}
-% TODO(Aakanksha): 3-5 sentences: does tuning help, by how much compared with the std,
-% does the GCN/GAT ranking change, which hyper-parameter matters most (see Figure).
-\textbf{[DISCUSSION OF TUNING GOES HERE]}
+Tuning selected on validation accuracy changes the test accuracy by at most 0.4 points, comparable to the seed-to-seed standard deviation, and not always in the right direction: GCN gains slightly on Cora (\GcnCoraRepro{} to \GcnCoraTuned) while GAT is marginally lower after tuning on Cora and Citeseer. The paper's configurations are therefore already close to the best of our search space, and the small remaining differences are comparable to seed-to-seed variation. Figure~\ref{fig:sens} shows that the validation accuracy of the sampled GAT configurations is very similar across the 20 configurations (their mean validation accuracy spans only about 1.2 points on each dataset), with little systematic effect of the number of heads and a mild preference for dropout of 0.5--0.6 over 0.4 on Cora. After tuning, GAT is not ahead of GCN on any of the three citation graphs in our experiments (Table~\ref{tab:tuned}); we therefore do not observe the clear advantage of attention that the paper reports, no consistent advantage in this original tuning study. The separate extension evaluations use their own saved results and may differ from these scores.
