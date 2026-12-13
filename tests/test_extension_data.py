@@ -10,6 +10,7 @@ def test_unknown_dataset():
         get_dataset("unknown")
 
 
+@pytest.mark.network
 def test_amazon_photo():
     ds = get_dataset("amazon_photo", seed=0)
     data = ds["data"]
@@ -28,6 +29,7 @@ def test_amazon_photo():
     assert not (data.val_mask & data.test_mask).any()
 
 
+@pytest.mark.network
 def test_reproducible_split():
     a = get_dataset("amazon_photo", seed=0)["data"]
     b = get_dataset("amazon_photo", seed=0)["data"]
@@ -37,6 +39,7 @@ def test_reproducible_split():
     assert torch.equal(a.test_mask, b.test_mask)
 
 
+@pytest.mark.network
 def test_different_seeds():
     a = get_dataset("amazon_photo", seed=0)["data"]
     b = get_dataset("amazon_photo", seed=1)["data"]

@@ -27,6 +27,7 @@ def test_extension_config(name):
     assert "max_epochs" in cfg
 
 
+@pytest.mark.network
 @pytest.mark.parametrize(
     "name",
     ["gatv2", "constgat"]
@@ -57,6 +58,7 @@ def test_training_on_cora(name):
     assert math.isfinite(result["train_time_s"])
 
 
+@pytest.mark.network
 def test_extra_dataset_training():
 
     cfg = {
@@ -79,6 +81,7 @@ def test_extra_dataset_training():
     assert 0 <= result["test_metric"] <= 1
 
 
+@pytest.mark.network
 def test_trained_model_entropy():
 
     cfg = {
