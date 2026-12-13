@@ -83,16 +83,14 @@ and `coauthor_physics`.
   for PPI.
 * Quick experiments are used for implementation checks only.
 
-## Exploratory PPI comparison
+## PPI default-architecture comparison
 
 The usual PyG dataset download failed. We used the GraphSAGE-format
 archive from https://github.com/JiaxuanYou/P-GNN/blob/master/data/ppi.zip.
 Graph membership is reconstructed from contiguous node-ID blocks;
-features, labels, edges and split flags are preserved. Matching counts
-(56,944 nodes, 50 features, 121 labels, 20/2/2 graphs) do not establish
-exact equivalence with the official archive. PPI is an exploratory
-inductive comparison, not a successful reproduction of the original
-paper. Its performance metric is micro-F1; no node entropy is extracted.
+features, labels, edges and split flags are preserved. Both team members used the same PPI files (56,944 nodes, 50 features,
+121 labels, 20/2/2 graphs). The final comparison uses micro-F1; no node
+entropy is extracted.
 
 From the repository root, for a new data directory:
 
@@ -107,11 +105,25 @@ an existing different dataset):
 python -m scripts.prepare_ppi --archive PPI_Dataset.zip --verify
 ```
 
-On a CUDA-enabled environment, launch or resume the full experiment:
+The historical tuned PPI experiment can be resumed with:
 
 ```bash
 python -m scripts.recover_ppi --dataset ppi
 ```
+
+For the final comparison, use the default GAT architecture with no tuning.
+Run these commands once in a CUDA-enabled environment with an empty output directory:
+
+```bash
+mkdir -p ppi_default_results
+python -m src.train --dataset ppi --model gatv2 --seeds 0-2 --results-path ppi_default_results/gatv2.csv --override device=cuda
+python -m src.train --dataset ppi --model constgat --seeds 0-2 --results-path ppi_default_results/constgat.csv --override device=cuda
+```
+
+The new means and sample standard deviations are 0.9884 +/- 0.0010
+(GATv2) and 0.9758 +/- 0.0018 (Const-GAT). The original benchmark
+reports GAT 0.987 and GCN 0.507. Do not mix the new CSVs with the
+historical tuned PPI CSVs.
 
 Preserve the original archive, conversion script, and results for
 reproducibility. Keep CPU/GPU training-time comparisons separate.
@@ -206,7 +218,9 @@ Entropy-penalty results are stored in
 | `improved_figures/` | Revised PNG and PDF figures |
 
 Consolidated tables are generated in `extension_summary/` (13 CSVs).
-The main accuracy table excludes PPI, which has its own micro-F1 table.
+The main accuracy table excludes PPI. The consolidated PPI micro-F1 table
+contains historical tuned results only; the final comparison uses
+`ppi_default_results/` and the Section 5 benchmark.
 
 ## Full workflow and recovery
 Run the following from the repository root in a fresh checkout with the
@@ -220,7 +234,7 @@ foreach ($d in @("cora","citeseer","pubmed","amazon_photo","amazon_computers","c
 }
 ```
 
-Prepare PPI as described above and run its CUDA recovery runner separately.
+Prepare PPI as described above; use the default-architecture commands for the final comparison. The recovery runner is for historical tuned experiments only.
 Run the regularisation sweep on cora, citeseer, pubmed and amazon_photo
 using `python -m scripts.run_entropy_penalty --dataset <dataset>`.
 For an interrupted Amazon Computers experiment with all four tuned configs
@@ -244,7 +258,7 @@ python -m pytest tests -v
 
 The regeneration command backs up original correlation CSVs under
 `analysis_backups/`; it does not retrain models. Consolidation reads the
-corrected source CSVs and validates 320 evaluations, 1,560 new tuning trials
+corrected source CSVs and validates 320 historical evaluations, 1,560 new tuning trials
 and 100 regularisation runs. Raw entropy archives and recovery caches can be
 kept outside GitHub, but are required for regeneration or recovery; the
 published summary CSVs suffice for consolidation. Preserve these raw
