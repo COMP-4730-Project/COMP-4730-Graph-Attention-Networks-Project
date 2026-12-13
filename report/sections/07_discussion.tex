@@ -1,7 +1,7 @@
 
 \section{Discussion}
 
-The citation-graph reproduction results are reasonably close to the published GAT and GCN scores, although exact agreement is not obtained (RQ1). The original benchmark reports GAT micro-F1 of \GatPpiRepro{} on PPI, close to the published 0.973, whereas the separately tuned extension obtains 0.4430. The original PPI score is taken from the original benchmark results. For RQ2, the model ranking depends on the dataset and the selected configuration; tuning does not guarantee better test performance. The additional comparisons in Section~\ref{sec:analysis} show that GAT can improve substantially over GCN on the Amazon graphs, but its advantage is not consistent across all datasets.
+The citation-graph reproduction results are reasonably close to the published GAT and GCN scores, although exact agreement is not obtained (RQ1). The original benchmark reports GAT micro-F1 of \GatPpiRepro{} on PPI, close to the published 0.973, and the default-architecture extension obtains 0.9884 for GATv2 and 0.9758 for Const-GAT. For RQ2, the model ranking depends on the dataset and the selected configuration; tuning does not guarantee better test performance. The additional comparisons in Section~\ref{sec:analysis} show that GAT can improve substantially over GCN on the Amazon graphs, but its advantage is not consistent across all datasets.
 
 \subsection{What Does Attention Learn?}
 
@@ -48,18 +48,7 @@ also overlap in their node membership. Future work
 could use independent evaluation seeds and a more
 strictly separated tuning and evaluation protocol.
 
-The exploratory PPI comparison uses a converted
-GraphSAGE-format archive rather than a verified copy
-of the original PyG dataset or the original benchmark local archive. Matching dataset statistics
-do not establish exact equivalence, particularly because
-graph membership had to be reconstructed. The GAT
-micro-F1 is substantially lower than in the original
-paper and the default benchmark in Section~5. Smaller hidden dimensions and stronger
-regularisation in our search space, as well as possible
-dataset differences, may contribute to the gap. We did
-not isolate these factors experimentally, so PPI is not
-used to support claims of successful reproduction or
-the primary transductive conclusions.
+The final PPI comparison uses three seeds and the default GAT architecture for the attention variants, rather than separate hyperparameter searches. GATv2 and Const-GAT both achieve high micro-F1. Because the benchmark GCN lacks skip connections and has a different architecture, the comparison does not isolate the contribution of attention. The PPI results are descriptive and are not included in the transductive significance tests.
 
 The entropy analysis measures the concentration
 of attention weights but does not directly

@@ -126,23 +126,23 @@ Table~\ref{tab:variants} compares the four models on seven transductive datasets
 
 The largest GAT improvements over GCN occur on Amazon Photo and Amazon Computers (5.12 and 4.67 percentage points, respectively). However, Const-GAT is only 0.44 points behind GAT on Photo and is 1.51 points ahead on Computers. On both Coauthor datasets, the difference between the highest and lowest model means is below 0.3 points. These comparisons suggest that the benefits of learned attention depend on the graph and experimental setting. Since each model is tuned separately, the differences cannot be attributed only to its attention mechanism.
 
-\subsection{Exploratory Inductive Comparison on PPI}
-Table~\ref{tab:ppi_exploratory} reports the tuned four-model comparison on the converted PPI dataset described in Section~4. We use micro-F1 for multi-label classification and evaluate each model with ten seeds. PPI is excluded from the node-level entropy analysis and from the primary transductive comparisons.
+\subsection{Inductive Model Comparison on PPI}
+Table~\ref{tab:ppi_default} compares the original GCN and GAT benchmark in Section~5 with GATv2 and Const-GAT trained on the same PPI files using the default GAT architecture and seeds 0--2, without additional tuning. PPI uses micro-F1 for multi-label classification and is excluded from the transductive and node-level entropy analyses.
 
 \begin{table}[t]\centering\small
-\caption{Exploratory PPI test micro-F1 (\%), mean $\pm$ sample standard deviation over ten seeds.}
-\label{tab:ppi_exploratory}
+\caption{PPI test micro-F1, mean $\pm$ sample standard deviation over three seeds. GCN and GAT are from Section~5.}
+\label{tab:ppi_default}
 \begin{tabular}{lc}\toprule
-Model & Micro-F1 (\%)\\\midrule
-GCN & $44.48\pm0.60$ \\
-GAT & $44.30\pm3.18$ \\
-GATv2 & $43.92\pm1.50$ \\
-Const-GAT & $41.75\pm1.10$ \\
+Model & Micro-F1\\\midrule
+GCN & $\GcnPpiRepro\pm\GcnPpiReproStd$ \\
+GAT & $\GatPpiRepro\pm\GatPpiReproStd$ \\
+GATv2 & $0.9884\pm0.0010$ \\
+Const-GAT & $0.9758\pm0.0018$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The mean micro-F1 of GAT is close to that of GCN, but substantially below the 97.3\% reported in the original paper \cite{velickovic2018gat}. The original benchmark in Section~5 reports GAT micro-F1 of \GatPpiRepro{} with the default architecture, whereas the tuned extension obtains 0.4430. These are distinct experiments; the gap cannot be attributed to a single factor. The extension is a comparison under its own conditions, not a reproduction of the original PPI benchmark.
+GATv2 has the highest observed mean, close to GAT, while Const-GAT also achieves high micro-F1. The gap between GAT and Const-GAT suggests that learned attention may help on PPI, but the three-seed comparison is descriptive and does not establish statistical superiority. The plain GCN differs in architecture, including the absence of skip connections, so its lower score cannot be attributed solely to the absence of attention.
 
 \subsection{Entropy by Layer, Head and Degree}
 \begin{table*}[t]\centering\small
@@ -187,7 +187,7 @@ separately for each seed. For Const-GAT, normalised
 entropy is theoretically constant, so its correlations
 are undefined rather than zero.
 
-After correction, seven of the 21 transductive comparisons are significant. GAT outperforms GCN on Cora ($p_{adj}=0.0394$), Amazon Photo (0.0063) and Amazon Computers (0.0414), while GCN outperforms GAT on PubMed (0.0036). GAT outperforms GATv2 on Amazon Photo (0.0147) and Amazon Computers (0.0273), and Const-GAT on Cora (0.0031). None of the comparisons is significant on CiteSeer or either Coauthor dataset. In the separate exploratory PPI comparison, GAT outperforms Const-GAT ($p_{adj}=0.0487$), but the other comparisons are not significant. These tests only compare GAT against each alternative, and non-significance does not establish equivalence.
+After correction, seven of the 21 transductive comparisons are significant. GAT outperforms GCN on Cora ($p_{adj}=0.0394$), Amazon Photo (0.0063) and Amazon Computers (0.0414), while GCN outperforms GAT on PubMed (0.0036). GAT outperforms GATv2 on Amazon Photo (0.0147) and Amazon Computers (0.0273), and Const-GAT on Cora (0.0031). None of the comparisons is significant on CiteSeer or either Coauthor dataset. The final PPI comparison is descriptive; these paired tests apply only to the transductive datasets. These tests only compare GAT against each alternative, and non-significance does not establish equivalence.
 
 \subsection{Entropy-Regularised GAT}
 We also test whether directly controlling the
