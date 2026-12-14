@@ -49,4 +49,37 @@ Put it in `src/models_extra.py` and register it with `@register_model("name")`. 
 
 
 ## Extension experiments
-See [README_EXTENSION.md](README_EXTENSION.md) for the full eight-dataset comparison, entropy analysis, regularisation, recovery and consolidation. `run_all.sh` covers the original benchmark, not the extensions; the original PPI reproduction was not completed. The converted PPI experiment is exploratory and reported separately. Run original benchmark reproduction in a separate checkout or back up existing results first, since the runner writes to `results/`, `configs/` and report files.
+
+See [README_EXTENSION.md](README_EXTENSION.md) for the full
+eight-dataset comparison, entropy analysis, regularisation,
+recovery and consolidation.
+
+The original PPI benchmark is reported in Section 5 of the report.
+Additional GATv2 and Const-GAT experiments using the default PPI
+GAT architecture are available in `ppi_default_results/`.
+Both models were evaluated over three seeds without additional tuning.
+
+`run_all.sh` covers the original benchmark, not the extensions.
+Run original benchmark reproduction in a separate checkout or back
+up existing results first, since the runner writes to `results/`,
+`configs/` and report files.
+
+## PPI data (manual setup)
+PyG normally downloads PPI from `data.dgl.ai`. If that host is unreachable, place the 12 raw files
+(`train_graph.json`, `train_feats.npy`, `train_labels.npy`, `train_graph_id.npy`, and the same four for `valid` and `test`)
+in `data/PPI/raw/`. PyG's `PPI` class then processes them without downloading:
+```bash
+mkdir -p data/PPI && unzip PPI_Dataset.zip -d data/PPI      # must create data/PPI/raw/train_graph.json
+python -m src.train --dataset ppi --model gcn --seeds 0 --no-log --override max_epochs=2
+```
+Loaded statistics: 56,944 nodes, 50 features, 121 labels, 20/2/2 train/val/test graphs. A GPU is recommended for GAT on PPI (about 8 minutes per run on a Colab T4; it can run out of GPU memory if another process is using the GPU).
+
+## Results summary (default configurations, test accuracy %; PPI micro-F1)
+| Dataset | GCN | GAT | GAT in paper |
+|---|---|---|---|
+| Cora | 82.3 ± 0.8 | 83.0 ± 0.9 | 83.0 |
+| Citeseer | 71.9 ± 0.5 | 72.0 ± 0.8 | 72.5 |
+| Pubmed | 79.6 ± 0.2 | 78.1 ± 0.7 | 79.0 |
+| PPI (3 seeds) | 0.507 ± 0.014 | 0.987 ± 0.001 | 0.973 |
+
+Tuned results (validation-based random search, 20 configurations x 3 seeds) are in `results/main_results.csv`. PPI was not tuned in the original benchmark.
