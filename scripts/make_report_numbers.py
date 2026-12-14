@@ -25,7 +25,7 @@ def build(results_dir, configs_dir, out_path):
                 add(f"{mn}{dn}{kind}", f"{r[0]:.{dec}f}" if r else "n/a")
                 add(f"{mn}{dn}{kind}Std", f"{r[1]:.{dec}f}" if r else "n/a")
             add(f"{mn}{dn}Paper", f"{p:.{dec}f}" if p is not None else "n/a")
-            add(f"{mn}{dn}Diff", f"{d[0] - p:+.{dec}f}" if (d and p is not None) else "n/a")
+            add(f"{mn}{dn}Diff", (lambda v: ("0."+"0"*dec if round(v,dec)==0 else f"{v:+.{dec}f}"))(d[0] - p) if (d and p is not None) else "n/a")
     Path(out_path).parent.mkdir(parents=True, exist_ok=True)
     Path(out_path).write_text("\n".join(lines) + "\n")
 
