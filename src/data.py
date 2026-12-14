@@ -1,7 +1,9 @@
 """Dataset loading (Cora, Citeseer, Pubmed, PPI) and dataset statistics."""
 import torch_geometric.transforms as T
 from torch_geometric.datasets import PPI, Planetoid
-
+from src.data_extra import EXTRA
+from src.data_extra import get_dataset as get_extra
+    
 # Table 1 of the GAT paper (Velickovic et al., 2018)
 PAPER_STATS = {
     "cora": dict(nodes=2708, edges=5429, features=1433, classes=7, train=140, val=500, test=1000),
@@ -12,7 +14,7 @@ PAPER_STATS = {
 PLANETOID = {"cora": "Cora", "citeseer": "CiteSeer", "pubmed": "PubMed"}
 
 
-def get_dataset(name, root="data"):
+def get_dataset(name, root="data", seed=0):
     name = name.lower()
     if name in PLANETOID:
         ds = Planetoid(root, PLANETOID[name], transform=T.NormalizeFeatures())
@@ -22,7 +24,10 @@ def get_dataset(name, root="data"):
         tr, va, te = (PPI(f"{root}/PPI", split=s) for s in ("train", "val", "test"))
         return dict(name=name, kind="inductive", train=tr, val=va, test=te,
                     num_features=tr.num_features, num_classes=tr.num_classes)
-    raise ValueError(f"Unknown dataset '{name}'. Choose cora, citeseer, pubmed or ppi.")
+    if name in EXTRA:
+        return get_extra(name, root, seed)
+
+    raise ValueError(f"Unknown dataset '{name}'.")
 
 
 def dataset_statistics(ds):

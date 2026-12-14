@@ -1,3 +1,72 @@
+
 \section{Discussion}
-% TODO(Linh): write this section.
-\textbf{[PLACEHOLDER]}
+
+The citation-graph reproduction results are reasonably close to the published GAT and GCN scores, although exact agreement is not obtained (RQ1). The original benchmark reports GAT micro-F1 of \GatPpiRepro{} on PPI, close to the published 0.973, and the default-architecture extension obtains 0.9884 for GATv2 and 0.9758 for Const-GAT. For RQ2, the model ranking depends on the dataset and the selected configuration; tuning does not guarantee better test performance. The additional comparisons in Section~\ref{sec:analysis} show that GAT can improve substantially over GCN on the Amazon graphs, but its advantage is not consistent across all datasets.
+
+\subsection{What Does Attention Learn?}
+
+The entropy-regularisation experiments in
+Section~\ref{sec:analysis} show that GAT can
+achieve good classification accuracy while
+learning attention distributions that are
+nearly uniform on average. This suggests
+that a highly concentrated attention
+distribution is not always necessary for
+node classification.
+
+However, a high mean entropy does not imply
+that every node or attention head behaves
+uniformly. Differences between individual
+nodes, heads and layers may be hidden by
+the average.
+
+The effect of entropy regularisation is small
+and varies across datasets. Within the range
+of $\lambda$ tested, we observe no statistically
+significant accuracy differences compared
+with the original GAT.
+
+The Const-GAT comparison provides further evidence for RQ3. GAT significantly outperforms Const-GAT on Cora, but not on the other six transductive graphs under the paired tests used here. Uniform attention can therefore be a competitive baseline. GATv2 also does not consistently outperform GAT despite its more flexible attention mechanism. The high entropy averages and weak correctness correlations suggest that attention concentration alone is insufficient to explain the performance of these models. This does not mean that learned attention is useless: differences at particular nodes or heads may still matter.
+
+\subsection{Limitations}
+
+The additional datasets use random splits,
+which differ from the fixed public splits
+of the citation graphs. Although the same
+split is used across models for each seed,
+direct comparisons with published results
+must account for these differences.
+
+The tuning seeds (0--2) overlap with the evaluation
+seeds (0--9). For the additional datasets, this also
+means that three evaluation splits are reused from
+hyperparameter selection. Although model selection
+uses only the validation metric and each run has a
+separate test partition, the evaluation is not fully
+independent of tuning. Different random splits may
+also overlap in their node membership. Future work
+could use independent evaluation seeds and a more
+strictly separated tuning and evaluation protocol.
+
+The final PPI comparison uses three seeds and the default GAT architecture for the attention variants, rather than separate hyperparameter searches. GATv2 and Const-GAT both achieve high micro-F1. Because the benchmark GCN lacks skip connections and has a different architecture, the comparison does not isolate the contribution of attention. The PPI results are descriptive and are not included in the transductive significance tests.
+
+The entropy analysis measures the concentration
+of attention weights but does not directly
+measure the importance of individual features
+or neighbours to a prediction. Correlation
+between entropy and correctness also does
+not establish a causal relationship.
+
+The entropy-regularisation experiments use
+five seeds and a limited range of regularisation
+strengths. Larger values of $\lambda$ or
+layer-specific regularisation may produce
+different results.
+
+Finally, the paired statistical tests are
+based on repeated runs on the same datasets.
+Their results should therefore be interpreted
+as exploratory evidence rather than definitive
+proof of model superiority.
+
+The larger graphs required substantial computation, and several experiments were resumed using Google Colab after local CPU runs. Because the results combine CPU and GPU execution and exact per-run hardware provenance is unavailable, we do not treat recorded training times as controlled efficiency comparisons. The limited tuning budget may also favour some architectures over others. Future work could use a larger search space, independent evaluation splits and a consistent hardware environment.

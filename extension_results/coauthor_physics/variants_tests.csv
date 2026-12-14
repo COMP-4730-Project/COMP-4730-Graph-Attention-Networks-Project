@@ -1,0 +1,4 @@
+dataset,comparison,n,mean_difference,t_statistic,p_value,adjusted_p,significant
+coauthor_physics,gat vs gcn,10,-0.0006000000000000117,-0.4020903464479011,0.6969993335485638,1.0,False
+coauthor_physics,gat vs gatv2,10,0.0008999999999999897,0.4003186244719822,0.6982576872621299,1.0,False
+coauthor_physics,gat vs constgat,10,0.00040000000000001146,0.36115755925731957,0.7263142108887173,1.0,False

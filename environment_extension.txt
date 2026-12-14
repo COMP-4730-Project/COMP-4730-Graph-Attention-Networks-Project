@@ -1,0 +1,12 @@
+Historical local CPU snapshot (recorded before GPU migration)
+Python 3.11.9
+OS: Windows-10-10.0.26300-SP0
+PyTorch: 2.15.0+cpu
+PyG: 2.8.1
+CUDA: False
+
+Local hardware: AMD Ryzen 7 6800HS, 16 GB RAM.
+Colab: NVIDIA Tesla T4; Python 3.13 (observed in runtime traceback).
+Exact Colab PyTorch, PyG, CUDA and driver versions were not recorded in the supplied snapshot. Do not infer them from the local versions.
+Training: citation/Amazon and B6 experiments locally; Coauthor CS and Physics were resumed on Colab after local runs; PPI ran on Colab. Individual run device provenance is not recorded in the result CSV schema. Training times are not controlled cross-device comparisons.
+For future runs record python --version, python -m pip freeze, torch.__version__, torch_geometric.__version__, torch.version.cuda, and nvidia-smi on GPU.

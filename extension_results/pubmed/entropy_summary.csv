@@ -1,0 +1,7 @@
+dataset,model,layer,mean,std,count
+pubmed,constgat,1,1.0,0.0,5
+pubmed,constgat,2,1.0,0.0,5
+pubmed,gat,1,0.9998508930206299,4.298839e-05,5
+pubmed,gat,2,0.9927615404129029,0.0006927578,5
+pubmed,gatv2,1,0.9998901724815369,2.9923865e-05,5
+pubmed,gatv2,2,0.9966963410377503,0.00021183121,5

@@ -2,15 +2,15 @@
 \usepackage[margin=0.75in]{geometry}
 \usepackage{amsmath,amssymb,booktabs,graphicx,hyperref,times}
 \usepackage[numbers]{natbib}
+\hypersetup{hidelinks}
 \input{numbers}  % auto-generated numbers (scripts/make_report_numbers.py)
 \title{Graph Attention Networks Revisited: Reproduction, Tuning and Attention Analysis}
-\author{Aakanksha Mandal \and Linh [LAST NAME]\\ COMP-4730, University of Windsor, Fall 2026}
+\author{Aakanksha Mandal \and Hoang Khanh Linh Nguyen\\ COMP-4730, University of Windsor, Fall 2026}
 \date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-% TODO(both): write last, <=150 words, after all results are final.
-\textbf{[PLACEHOLDER]}
+We revisit Graph Attention Networks (GAT) through independent reproduction, validation-based tuning and attention analysis. Default citation-graph results are close to published scores, and the original benchmark reports PPI GAT micro-F1 of 0.987. Our extension compares GCN, GAT, GATv2 and Const-GAT across seven transductive datasets and PPI. Across the transductive evaluations, no model consistently achieves the highest score. GAT significantly outperforms GCN on Cora and both Amazon graphs, but uniform attention remains competitive. Mean normalised entropy is close to one, with generally weak associations with prediction correctness. A further 100 entropy-regularisation runs reveal no significant accuracy improvements. On PPI, GATv2 and Const-GAT achieve micro-F1 of 0.9884 and 0.9758 using the default GAT architecture. These findings highlight dataset-dependent benefits of attention and limitations from overlapping tuning and evaluation seeds.
 \end{abstract}
 \input{sections/01_intro}
 \input{sections/02_problem}

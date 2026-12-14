@@ -1,0 +1,4 @@
+dataset,model,seed,config_id,val_metric,test_metric,best_epoch,train_time_s,params
+ppi,constgat,0,e4312d4213,0.96146,0.9747,271,360.35,3071218
+ppi,constgat,1,e4312d4213,0.96688,0.97779,277,358.1,3071218
+ppi,constgat,2,e4312d4213,0.96241,0.9748,283,369.07,3071218

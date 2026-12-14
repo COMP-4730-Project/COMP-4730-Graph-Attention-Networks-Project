@@ -1,3 +1,289 @@
-\section{Attention Analysis (Linh)}\label{sec:analysis}
-% TODO(Linh): write this section.
-\textbf{[PLACEHOLDER]}
+
+\section{Attention Analysis}\label{sec:analysis}
+
+\subsection{Additional Datasets}
+To examine whether the results on citation graphs
+generalise to other graph structures, we extend
+the benchmark to Amazon Photo, Amazon Computers,
+Coauthor CS and Coauthor Physics
+\cite{shchur2018pitfalls}. In the Amazon graphs,
+nodes represent products and edges represent
+co-purchasing relationships. In the Coauthor
+graphs, nodes represent authors and edges
+represent co-authorship relationships.
+
+\begin{table}[t]\centering\small
+\caption{Statistics of the additional datasets.}
+\label{tab:extra_data}
+\begin{tabular}{lrrr}\toprule
+Dataset & Nodes & Features & Classes\\\midrule
+Amazon Photo & 7650 & 745 & 8\\
+Amazon Computers & 13752 & 767 & 10\\
+Coauthor CS & 18333 & 6805 & 15\\
+Coauthor Physics & 34493 & 8415 & 5\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Unlike the citation graphs, these datasets do not
+use the public Planetoid splits. For each seed,
+we randomly select 20 training nodes per class,
+500 validation nodes and 1000 test nodes.
+Features are row-normalised, and all models use
+the same split for a given seed.
+
+\subsection{Model Variants}
+\textbf{GATv2.}
+The attention mechanism of GAT produces a ranking
+of neighbours that is independent of the query
+node. GATv2 \cite{brody2022gatv2} addresses this
+limitation by changing the order of the linear
+transformation and activation:
+\begin{equation}
+e_{ij} =
+\mathbf{a}^{\top}
+\mathrm{LeakyReLU}
+\big(W[\mathbf{h}_i\Vert\mathbf{h}_j]\big).
+\end{equation}
+The resulting attention ranking can depend on
+the receiving node. We replace the GAT convolution
+layers with GATv2Conv from PyTorch Geometric
+\cite{fey2019pyg}, keeping the overall network
+structure unchanged.
+
+\textbf{Const-GAT.}
+Following the constant-attention comparison in
+\cite{velickovic2018gat}, we assign equal weights
+to all neighbours:
+\begin{equation}
+\alpha_{ij} = \frac{1}{|\mathcal{N}_i|},
+\qquad j\in\mathcal{N}_i.
+\end{equation}
+The feature transformation remains trainable,
+while the attention weights are fixed before
+dropout. Multi-head aggregation and dropout
+are retained. This variant allows us to examine
+whether learning attention weights provides an
+advantage over uniform aggregation.
+
+\subsection{Attention Entropy}
+To measure how concentrated the learned attention
+weights are, we use Shannon entropy
+\cite{shannon1948entropy}. For node $i$, layer
+$l$ and attention head $k$:
+\begin{equation}
+H_i^{(l,k)}
+=
+-\sum_{j\in\mathcal{N}_i}
+\alpha_{ij}^{(l,k)}
+\log_2\alpha_{ij}^{(l,k)}.
+\end{equation}
+Since the maximum entropy depends on the number
+of neighbours, we use the normalised entropy
+\begin{equation}
+\widehat{H}_i^{(l,k)}
+=
+\frac{H_i^{(l,k)}}{\log_2|\mathcal{N}_i|}.
+\end{equation}
+Here $\mathcal{N}_i$ includes the self-loop,
+and nodes with $|\mathcal{N}_i|\leq1$ are
+excluded from the normalised entropy analysis.
+
+A value close to zero indicates concentrated
+attention, while a value close to one indicates
+nearly uniform attention. Const-GAT therefore
+has a normalised entropy of one for every
+eligible node during evaluation.
+
+Attention weights are extracted with dropout
+disabled. We verify that the incoming weights
+sum to one for each node and head before
+computing entropy. We study the entropy by
+dataset, layer and head, and examine its
+relationship with node degree and prediction
+correctness.
+
+For values close to one, we also report the
+entropy deficit $D=1-\widehat{H}$, which
+measures the deviation from maximum entropy.
+
+\subsection{Comparison of Model Variants}
+\begin{table*}[t]\centering\small
+\caption{Test accuracy (\%), mean $\pm$ sample standard deviation over ten seeds. Bold indicates the highest observed mean, not statistical significance.}
+\label{tab:variants}
+\begin{tabular}{lcccc}\toprule
+Dataset & GCN & GAT & GATv2 & Const-GAT\\\midrule
+Cora & $82.45\pm0.44$ & $83.17\pm0.45$ & $\mathbf{83.43\pm0.55}$ & $82.43\pm0.34$\\
+CiteSeer & $72.12\pm0.48$ & $71.71\pm1.08$ & $\mathbf{72.60\pm0.82}$ & $72.33\pm0.86$\\
+PubMed & $\mathbf{79.18\pm0.40}$ & $78.27\pm0.33$ & $77.91\pm0.54$ & $78.52\pm0.28$\\
+Amazon Photo & $83.19\pm3.83$ & $\mathbf{88.31\pm1.64}$ & $86.57\pm2.28$ & $87.87\pm1.82$\\
+Amazon Computers & $70.35\pm3.73$ & $75.02\pm3.61$ & $72.31\pm2.78$ & $\mathbf{76.53\pm2.43}$\\
+Coauthor CS & $91.21\pm1.16$ & $91.22\pm1.11$ & $91.23\pm0.91$ & $\mathbf{91.48\pm0.94}$\\
+Coauthor Physics & $\mathbf{93.76\pm0.79}$ & $93.70\pm1.08$ & $93.61\pm0.95$ & $93.66\pm0.84$\\
+\bottomrule\end{tabular}\end{table*}
+
+Table~\ref{tab:variants} compares the four models on seven transductive datasets using the extension evaluation CSVs. These are separate runs from the original benchmark in Section~5; even for reused citation configurations their reported means differ slightly. GATv2 has the highest mean on Cora and CiteSeer, while GCN leads on PubMed and Coauthor Physics. GAT leads on Amazon Photo and Const-GAT leads on Amazon Computers and Coauthor CS. No single model ranks first on every dataset.
+
+The largest GAT improvements over GCN occur on Amazon Photo and Amazon Computers (5.12 and 4.67 percentage points, respectively). However, Const-GAT is only 0.44 points behind GAT on Photo and is 1.51 points ahead on Computers. On both Coauthor datasets, the difference between the highest and lowest model means is below 0.3 points. These comparisons suggest that the benefits of learned attention depend on the graph and experimental setting. Since each model is tuned separately, the differences cannot be attributed only to its attention mechanism.
+
+These runs used different hardware from those in Section~5, and the means for the same configuration differ by up to approximately 0.5 percentage points. These differences may reflect hardware-dependent numerical behaviour and training variability. The significant Cora GAT--GCN difference observed here should therefore be interpreted alongside the statistically indistinguishable results in Section~5, rather than as a contradiction.
+
+\subsection{Inductive Model Comparison on PPI}
+Table~\ref{tab:ppi_default} compares the original GCN and GAT benchmark in Section~5 with GATv2 and Const-GAT trained on the same PPI files using the default GAT architecture and seeds 0--2, without additional tuning. PPI uses micro-F1 for multi-label classification and is excluded from the transductive and node-level entropy analyses.
+
+\begin{table}[t]\centering\small
+\caption{PPI test micro-F1, mean $\pm$ sample standard deviation over three seeds. GCN and GAT are from Section~5.}
+\label{tab:ppi_default}
+\begin{tabular}{lc}\toprule
+Model & Micro-F1\\\midrule
+GCN & $\GcnPpiRepro\pm\GcnPpiReproStd$ \\
+GAT & $\GatPpiRepro\pm\GatPpiReproStd$ \\
+GATv2 & $0.9884\pm0.0010$ \\
+Const-GAT & $0.9758\pm0.0018$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+GATv2 has the highest observed mean, close to GAT, while Const-GAT also achieves high micro-F1. The gap between GAT and Const-GAT suggests that learned attention may help on PPI, but the three-seed comparison is descriptive and does not establish statistical superiority. The plain GCN differs in architecture, including the absence of skip connections, so its lower score cannot be attributed solely to the absence of attention.
+
+\subsection{Entropy by Layer, Head and Degree}
+\begin{table*}[t]\centering\small
+\caption{Mean normalised attention entropy by model and layer, over five seeds. Const-GAT is approximately 1.00000 throughout (up to floating-point error).}
+\label{tab:entropy_layers}
+\begin{tabular}{lrrrr}\toprule
+ & \multicolumn{2}{c}{GAT} & \multicolumn{2}{c}{GATv2}\\
+Dataset & Layer 1 & Layer 2 & Layer 1 & Layer 2\\\midrule
+Cora & 0.99737 & 0.99935 & 0.99941 & 0.99841\\
+CiteSeer & 0.99999 & 0.99811 & 0.99999 & 0.99943\\
+PubMed & 0.99985 & 0.99276 & 0.99989 & 0.99670\\
+Amazon Photo & 0.98497 & 0.99826 & 0.99331 & 0.99199\\
+Amazon Computers & 0.98936 & 0.98882 & 0.99861 & 0.98095\\
+Coauthor CS & 0.99757 & 0.99518 & 0.98965 & 0.99352\\
+Coauthor Physics & 0.99931 & 0.99870 & 0.99929 & 0.99708\\
+\bottomrule\end{tabular}\end{table*}
+
+Table~\ref{tab:entropy_layers} shows that all mean normalised entropy values for GAT and GATv2 exceed 0.980. The lowest GAT mean is 0.98497 in the first layer on Amazon Photo, whereas GATv2 reaches 0.98095 in the second layer on Amazon Computers. On PubMed, both models have lower entropy in the second layer than in the first. However, on Amazon Photo, GAT has higher entropy in the second layer. There is no consistent ordering between GAT and GATv2 across layers and datasets.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{figures/extension_photo_heads.png}
+\caption{Amazon Photo GAT head-level entropy from the extension experiments.}\label{fig:ext_heads}
+\end{figure}
+The head-level averages also differ (Figure~\ref{fig:ext_heads}). For example, first-layer GAT head means on Amazon Photo range from 0.96920 to 0.99954. This shows that the overall mean can hide differences between heads. Const-GAT remains uniform as expected.
+
+The correlations are descriptive averages of five seed-specific Spearman coefficients, not correlations pooled over all nodes. Degree correlations for GAT and GATv2 range from approximately $-0.382$ to $0.135$. The strongest negative association is in the second GAT layer on CiteSeer, suggesting that higher-degree nodes there tend to have lower normalised entropy. However, the direction is not consistent across datasets. Correctness correlations range from $-0.120$ to $0.168$, indicating generally weak associations. Thus, low entropy is not a reliable indicator of correct classification in our experiments.
+
+\subsection{Statistical Analysis}
+We compare GAT with GCN, GATv2 and Const-GAT
+using paired $t$-tests over matching seeds.
+Bonferroni correction is applied to the three
+comparisons within each dataset, with a
+significance level of 0.05.
+
+Spearman's rank correlation is used to examine
+the relationship between normalised entropy
+and node degree, and between entropy and
+prediction correctness. For each layer, entropy
+is first averaged over the heads of each node.
+The correlations are computed on test nodes
+separately for each seed. For Const-GAT, normalised
+entropy is theoretically constant, so its correlations
+are undefined rather than zero.
+
+After correction, seven of the 21 transductive comparisons are significant. GAT outperforms GCN on Cora ($p_{adj}=0.0394$), Amazon Photo (0.0063) and Amazon Computers (0.0414), while GCN outperforms GAT on PubMed (0.0036). GAT outperforms GATv2 on Amazon Photo (0.0147) and Amazon Computers (0.0273), and Const-GAT on Cora (0.0031). None of the comparisons is significant on CiteSeer or either Coauthor dataset. The final PPI comparison is descriptive; these paired tests apply only to the transductive datasets. These tests only compare GAT against each alternative, and non-significance does not establish equivalence.
+
+\subsection{Entropy-Regularised GAT}
+We also test whether directly controlling the
+attention distribution improves classification.
+We add an entropy term to the original
+cross-entropy loss:
+\begin{equation}
+\mathcal{L}
+=
+\mathcal{L}_{CE}
++
+\lambda\overline{H},
+\end{equation}
+where $\overline{H}$ is the mean normalised
+entropy over eligible nodes, layers and heads.
+Positive $\lambda$ encourages concentrated
+attention, while negative $\lambda$ encourages
+uniform attention.
+
+The entropy term is computed through an
+additional forward pass with dropout disabled,
+while retaining gradients. When $\lambda=0$,
+the objective reduces to the original GAT loss.
+
+We evaluate $\lambda\in
+\{-0.05,-0.01,0,0.01,0.05\}$
+with five seeds per setting on Cora, Citeseer,
+Pubmed and Amazon Photo. The complete experiment
+consists of 100 training runs.
+
+\begin{table*}[t]\centering\small
+\caption{Effect of entropy regularisation.
+Test accuracy (\%), mean $\pm$ std over five seeds.
+Bold indicates the highest observed test mean,
+not the validation-selected configuration.}
+\label{tab:penalty}
+\begin{tabular}{rcccc}\toprule
+$\lambda$ & Cora & Citeseer & Pubmed & Amazon Photo\\
+\midrule
+$-0.05$ & $83.04\pm0.67$ & $71.76\pm1.05$
+        & $78.22\pm0.15$ & $87.10\pm1.43$\\
+$-0.01$ & $83.06\pm0.68$ & $71.40\pm0.76$
+        & $78.26\pm0.13$ & $\mathbf{87.54\pm1.17}$\\
+$0$     & $\mathbf{83.26\pm0.54}$ & $71.74\pm1.12$
+        & $78.26\pm0.13$ & $87.24\pm1.48$\\
+$0.01$  & $83.20\pm0.65$ & $71.74\pm1.09$
+        & $\mathbf{78.30\pm0.14}$ & $87.52\pm1.32$\\
+$0.05$  & $83.08\pm0.70$ & $\mathbf{71.90\pm0.63}$
+        & $78.22\pm0.11$ & $87.24\pm1.50$\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Table~\ref{tab:penalty} shows that entropy
+regularisation has a limited effect on test
+accuracy. On Cora, the unregularised GAT
+achieves the highest observed mean. Small
+increases of 0.16, 0.04 and 0.30 percentage
+points are observed on Citeseer, Pubmed and
+Amazon Photo, respectively.
+
+\begin{table}[t]\centering\small
+\caption{Mean normalised attention entropy
+under different regularisation strengths.}
+\label{tab:penalty_entropy}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{rcccc}\toprule
+$\lambda$ & Cora & Citeseer & Pubmed & Photo\\
+\midrule
+$-0.05$ & 0.99822 & 0.99978 & 0.99639 & 0.99042\\
+$-0.01$ & 0.99815 & 0.99981 & 0.99632 & 0.98971\\
+$0$     & 0.99759 & 0.99978 & 0.99631 & 0.99069\\
+$0.01$  & 0.99799 & 0.99978 & 0.99596 & 0.99024\\
+$0.05$  & 0.99795 & 0.99976 & 0.99624 & 0.98961\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As shown in Table~\ref{tab:penalty_entropy},
+mean normalised entropy remains above 0.989
+for every tested setting. The attention is
+therefore nearly uniform on average, even
+without regularisation.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{figures/extension_photo_penalty.png}
+\caption{Amazon Photo accuracy across tested entropy-regularisation strengths.}\label{fig:ext_penalty}
+\end{figure}
+Paired $t$-tests against the unregularised
+GAT do not identify significant accuracy
+differences at the 0.05 level. One comparison
+on Pubmed has identical results across all
+five seeds, making the standard paired
+$t$-statistic undefined. The results suggest
+that entropy regularisation does not
+consistently improve classification under
+the tested settings.

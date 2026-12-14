@@ -14,3 +14,24 @@ configs_quick/
 .venv/
 logs/
 code.zip
+
+# Extension scratch outputs and private recovery artifacts
+extension_quick/
+extension_budget/
+analysis_backups/
+GAT_recovery_backups/
+*_incomplete_backup/
+recovery_entropy/
+entropy_nodes.csv.gz
+*.tmp
+*.fls
+*.fdb_latexmk
+*.toc
+/GAT_*.zip
+/coauthor_cs_resume.zip
+/coauthor_cs_completed.zip
+/coauthor_physics_completed.zip
+/ppi_completed.zip
+/ppi.zip
+/ppi_official.zip
+/PPI_Dataset.zip

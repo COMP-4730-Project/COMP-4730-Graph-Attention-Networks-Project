@@ -1,0 +1,7 @@
+dataset,model,layer,mean,std,count
+citeseer,constgat,1,1.0,0.0,5
+citeseer,constgat,2,1.0,0.0,5
+citeseer,gat,1,0.9999911308288574,4.524146e-06,5
+citeseer,gat,2,0.9981122970581054,0.0013664836,5
+citeseer,gatv2,1,0.9999935746192932,3.9452693e-06,5
+citeseer,gatv2,2,0.9994281888008117,0.0005920809,5
