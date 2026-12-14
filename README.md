@@ -6,7 +6,7 @@ Authors: Aakanksha Mandal (setup, data, training loop, GCN/GAT, reproduction, tu
 ## Install
 ```bash
 conda env create -f environment.yml && conda activate gat-project     # or: pip install -r requirements.txt
-python -m pytest -q                                                    # tests; some require cached datasets
+python -m pytest -q                                                    # tests: 64 passed, 10 skipped (network/GPU) offline
 bash scripts/smoke_test.sh                                             # ~1 min, downloads Cora
 ```
 
@@ -34,7 +34,7 @@ Metric: accuracy for Cora/Citeseer/Pubmed, micro-F1 for PPI.
 * Best configurations are saved to `configs/best_<dataset>_<model>.json`.
 * Notes: PyG stores each undirected edge twice, so edge counts differ slightly from the paper's Table 1. PPI GAT uses linear skip connections on all three layers.
 
-## Adding a model (for Linh)
+## Adding a model
 Put it in `src/models_extra.py` and register it with `@register_model("name")`. Its forward must be
 `forward(x, edge_index, return_attention=False) -> (logits, [(edge_index, alpha), ...])`. Then
 `python -m src.train --dataset cora --model name --seeds 0-9` works unchanged.

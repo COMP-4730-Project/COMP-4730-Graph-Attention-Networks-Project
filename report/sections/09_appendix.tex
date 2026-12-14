@@ -1,5 +1,5 @@
 \section{Statement of Contributions}
-\textbf{Aakanksha Mandal:} repository, environment and tests; data loading and dataset statistics; training and evaluation loop; GCN and GAT models; reproduction of the paper's results; hyper-parameter search and sensitivity study; reproducibility package; report Sections 1--5 (Introduction, Problem Description, Background, Experimental Setup, Results on the Original Datasets).\\
+\textbf{Aakanksha Mandal:} repository, environment and tests; data loading and dataset statistics; training and evaluation loop; GCN and GAT models; reproduction of the paper's results; hyper-parameter search and sensitivity study; reproducibility package; report Sections 1--5 (Introduction, Problem Description, Background, Method and Experimental Setup, Results on the Original Datasets).\\
 \textbf{Hoang Khanh Linh Nguyen:} additional datasets; attention extraction and entropy analysis; GATv2, Const-GAT and entropy-penalty variants; comparison experiments; report Sections 6--8 and the appendix on additional results.\\
 \textbf{Joint:} topic selection, presentation, cross code review, proofreading, final submission.
 \section{How to Reproduce}
@@ -8,3 +8,41 @@ For PPI, obtain the P-GNN archive \cite{pgnnarchive} and use \texttt{scripts/con
 \paragraph{Extension workflow.} The full comparisons use \texttt{scripts/run\_extension.py}; the interrupted Amazon Computers and Coauthor runs use the dedicated recovery runners. The entropy-regularisation sweep uses \texttt{scripts/run\_entropy\_penalty.py}. After training, \texttt{scripts/regenerate\_entropy\_correlations.py} corrects correlations for constant entropy from saved node observations, and \texttt{scripts/consolidate\_results.py} produces combined tables in \texttt{extension\_summary/}. See \texttt{README\_EXTENSION.md} for commands and required artifacts. The original benchmark can be run with PPI omitted using \texttt{SKIP\_PPI=1 bash run\_all.sh} in a separate checkout.
 \paragraph{Execution environment.} Extension experiments used a local Windows CPU environment (AMD Ryzen 7 6800HS, 16 GB RAM) and Google Colab with a Tesla T4 GPU. Coauthor CS and Physics were resumed on Colab after local runs; PPI was run on Colab. Exact GPU package versions and per-run device provenance are unavailable. Recorded training times therefore should not be interpreted as controlled hardware comparisons.
 The local extension test log reports 64 passed and 10 skipped (network-dependent) tests; consolidation validates 320 historical evaluations, 1,560 new tuning trials and 100 regularisation runs. The six additional default-architecture PPI runs are stored separately.
+
+\section{Tools and Sample Outputs}
+\textbf{Tools.} We used PyTorch (training, autograd), PyTorch Geometric (\texttt{GATConv}, \texttt{GATv2Conv}, \texttt{GCNConv}, dataset loaders), pytest (tests), and Google Colab with a Tesla T4 GPU for tuning and PPI. The GAT, GCN, Const-GAT, training loop, early stopping, tuning and entropy code are our own; only the convolution layers and loaders come from PyTorch Geometric.
+
+\textbf{Smoke test} (\texttt{bash scripts/smoke\_test.sh}, run from the unzipped \texttt{code.zip} on macOS, Python 3.13):
+{\scriptsize
+\begin{verbatim}
+cora gat seed=0 val=0.7900 test=0.8000
+     epoch=8 time=0.43s
+cora gcn seed=0 val=0.7500 test=0.7830
+     epoch=19 time=0.35s
+SMOKE TEST OK
+\end{verbatim}}
+
+\textbf{Test suite} (\texttt{pytest -q}, same machine):
+{\scriptsize
+\begin{verbatim}
+..sss..........................sss....
+64 passed, 10 skipped in 22.81s
+\end{verbatim}}
+
+\textbf{Raw results file} (first rows of \texttt{results/results.csv}, one row per run):
+{\tiny
+\begin{verbatim}
+dataset,model,seed,config_id,val_metric,test_metric,best_epoch,train_time_s,params
+cora,gat,0,843f5f872b,0.826,0.842,60,9.99,92373
+cora,gat,1,843f5f872b,0.82,0.837,506,12.09,92373
+\end{verbatim}}
+
+\textbf{Reproduction table} produced by \texttt{python -m scripts.make\_tables} (\texttt{results/reproduction.csv}; mean $\pm$ std over seeds, shown as +-):
+{\tiny
+\begin{verbatim}
+dataset,model,paper,ours,n_seeds,diff
+cora,gcn,81.5,82.3 +- 0.8,10,0.84
+cora,gat,83.0,83.0 +- 0.9,10,-0.02
+ppi,gcn,-,0.507 +- 0.014,3,-
+ppi,gat,0.973,0.987 +- 0.001,3,0.01
+\end{verbatim}}

@@ -1,4 +1,4 @@
-\section{Experimental Setup}
+\section{Method and Experimental Setup}
 \subsection{Datasets}
 Table~\ref{tab:data} lists the original benchmark datasets. We use the public Planetoid splits for Cora, Citeseer and Pubmed \cite{yang2016planetoid} and the standard 20/2/2 graph split of PPI \cite{zitnik2017ppi,hamilton2017graphsage}. The PyTorch Geometric download host for PPI was unreachable during the project, so the original benchmark used locally supplied raw files processed by the PyTorch Geometric PPI class. Features of the citation graphs are row-normalised. Our reported edge counts differ from those in the original paper; PyTorch Geometric \cite{fey2019pyg} commonly stores undirected edges in both directions, and we report undirected edges after removal of duplicates. This counting convention alone does not establish why the counts differ.
 \begin{table}[t]\centering\small

@@ -3,6 +3,8 @@ Graph-structured data, such as citation networks and protein interaction network
 
 In this project we (i) re-implement GAT and GCN and test whether we can reproduce the published node-classification results on Cora, Citeseer, Pubmed and PPI, (ii) tune both models with the same budget and a validation-only protocol, and (iii) study what the learned attention looks like and whether newer variants such as GATv2 \cite{brody2022gatv2} change the conclusions. This paper section describes the setting and the reproduction and tuning results; the attention analysis follows in Section~\ref{sec:analysis}.
 
+\textbf{Challenge and novelty.} Beyond re-implementing a published model, the project addresses two open questions: whether GAT's advantage survives a fair, equal-budget tuning of every model, and whether learned attention differs measurably from uniform attention. To answer them we introduce a constant-attention variant (Const-GAT), an attention-entropy analysis of GAT and GATv2 across eight datasets (four of them not used in the original paper), paired statistical tests, and an entropy-regularised training loss that we have not seen evaluated in this form. The study spans 320 extension evaluations, 1,560 tuning trials and 100 regularisation runs.
+
 \textbf{Contributions.}
 (1) A reproducible code base with one training loop, a shared results format and tests. 
 (2) A reproduction study with ten seeds per setting (three for PPI), plus a separate eight-dataset extension.
